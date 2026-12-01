@@ -122,6 +122,31 @@ def test_009_ci_database_on_a_remote_host_fails(tmp_path: Path) -> None:
     assert len(check_test_database_guard(_db_repo(tmp_path, ci=ci))) == 1
 
 
+_CI_PIPELINE = """\
+jobs:
+  pipeline:
+    uses: mini-app-polis/.github/.github/workflows/pipeline.yml@v3
+    with:
+      profile: api-service
+      postgres-image: pgvector/pgvector:pg16
+      postgres-database: svc_test
+"""
+
+
+def test_009_canonical_pipeline_test_database_counts(tmp_path: Path) -> None:
+    """The pipeline's test stage starts a local *_test database for the suite."""
+    assert check_test_database_guard(_db_repo(tmp_path, ci=_CI_PIPELINE)) == []
+    default_name = _CI_PIPELINE.replace("      postgres-database: svc_test\n", "")
+    assert check_test_database_guard(_db_repo(tmp_path, ci=default_name)) == []
+
+
+def test_009_canonical_pipeline_without_a_postgres_image_fails(tmp_path: Path) -> None:
+    ci = _CI_PIPELINE.replace("      postgres-image: pgvector/pgvector:pg16\n", "")
+    findings = check_test_database_guard(_db_repo(tmp_path, ci=ci))
+    assert len(findings) == 1
+    assert "CI test job" in _text(findings)
+
+
 def test_009_step_level_env_counts(tmp_path: Path) -> None:
     ci = (
         "jobs:\n  test:\n    steps:\n      - run: uv run pytest\n        env:\n"

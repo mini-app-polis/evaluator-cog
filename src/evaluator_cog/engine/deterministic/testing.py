@@ -13,6 +13,10 @@ from evaluator_cog.engine.deterministic._shared import (
     _is_checker_self_source,
     _is_inside_string_literal,
 )
+from evaluator_cog.engine.deterministic._workflows import (
+    canonical_pipeline_jobs,
+    load_workflows,
+)
 
 
 def _client_fixture_names(tests_dir: Path) -> set[str]:
@@ -236,11 +240,36 @@ def _conftest_guards_first(tree: ast.Module, packages: set[str]) -> bool:
     return False
 
 
+#: The test stage's database when a caller names none (stages-test.yml's
+#: ``postgres-database`` default). The stage refuses a name not ending in
+#: ``_test``.
+_PIPELINE_POSTGRES_DATABASE = "pipeline_test"
+
+
+def _pipeline_provides_test_database(repo_path: Path) -> bool:
+    """True when ci.yml's canonical pipeline call starts a local *_test database.
+
+    The test stage starts a Postgres service container when the caller names
+    ``postgres-image``, creates ``postgres-database`` in it, refuses a name
+    that does not end in ``_test``, and hands the tests a localhost URL as
+    TEST_DATABASE_URL and DATABASE_URL.
+    """
+    for job in canonical_pipeline_jobs(load_workflows(repo_path), stage="test"):
+        if not job.inputs.get("postgres-image", "").strip():
+            continue
+        database = job.inputs.get("postgres-database") or _PIPELINE_POSTGRES_DATABASE
+        if database.endswith("_test"):
+            return True
+    return False
+
+
 def check_test_database_guard(repo_path: Path) -> list[Finding]:
     """TEST-009: tests can only reach a local test database.
 
     Three conditions, each its own finding, in the order the rule gives
-    them. (1) CI hands the test job a local ``*_test`` database. (2) A
+    them. (1) CI hands the test job a local ``*_test`` database, directly or
+    through the canonical pipeline's test stage (``postgres-image`` and a
+    ``*_test`` ``postgres-database``). (2) A
     conftest refuses any other URL before the app is imported — the
     fixtures empty the database between tests, so pointed elsewhere a
     correct suite deletes real data. (3) No database URL under tests/
@@ -260,7 +289,9 @@ def check_test_database_guard(repo_path: Path) -> list[Finding]:
         return findings
 
     urls = _ci_test_job_db_urls(repo_path)
-    if not any(_is_local_test_url(u) for u in urls):
+    if not any(
+        _is_local_test_url(u) for u in urls
+    ) and not _pipeline_provides_test_database(repo_path):
         findings.append(
             _finding(
                 CHECK_ID,
