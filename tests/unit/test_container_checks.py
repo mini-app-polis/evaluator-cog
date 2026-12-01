@@ -610,6 +610,40 @@ _DOCKERFILE_WITH_CMD = (
 )
 
 
+_IAC_IMAGE = """\
+import { defineRailway, image, project, service } from "railway/iac";
+
+export default defineRailway((ctx) => {
+  const api = service("api", {
+    source: image("ghcr.io/mini-app-polis/api:production"),
+    deploy: {
+      restartPolicyType: "ON_FAILURE" as const,
+      restartPolicyMaxRetries: 10,
+    },
+  });
+  return project("p", { resources: [api] });
+});
+"""
+
+
+def test_cd017_and_cd021_accept_an_image_source_built_from_the_dockerfile(
+    tmp_path: Path,
+) -> None:
+    """The pipeline builds the image from the root Dockerfile; its CMD starts it."""
+    _write(tmp_path, ".railway/railway.ts", _IAC_IMAGE)
+    _write(tmp_path, "Dockerfile", _DOCKERFILE_WITH_CMD)
+    assert check_cd_017(tmp_path) == []
+    assert _ids(check_cd_021(tmp_path)) == set()
+
+
+def test_cd017_flags_an_image_source_whose_dockerfile_has_no_cmd(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, ".railway/railway.ts", _IAC_IMAGE)
+    _write(tmp_path, "Dockerfile", "FROM python:3.11-slim@sha256:" + "a" * 64 + "\n")
+    assert _ids(check_cd_017(tmp_path)) == {"CD-017"}
+
+
 def test_cd017_reads_railway_iac(tmp_path: Path) -> None:
     _write(tmp_path, ".railway/railway.ts", _IAC_GOOD)
     assert check_cd_017(tmp_path) == []

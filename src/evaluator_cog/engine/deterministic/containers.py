@@ -235,6 +235,13 @@ _IAC_DOCKERFILE_BUILDER = re.compile(
 )
 
 
+#: An IaC service sourced from a container image (``image("ghcr.io/...")``):
+#: the canonical pipeline builds that image from the root Dockerfile and
+#: deploys it, so the Dockerfile is the runtime definition and its CMD the
+#: start command, with no Railway builder involved.
+_IAC_IMAGE_SOURCE = re.compile(r"\bimage\s*\(")
+
+
 def _railway_iac_file(repo_path: Path) -> Path | None:
     """The repository's ``.railway/railway.{ts,py,go}``, if it has one."""
     for name in _RAILWAY_IAC_FILES:
@@ -506,7 +513,9 @@ def _check_cd_017_iac(repo_path: Path, iac: Path, code: str | None) -> list[Find
         )
 
     has_start = any(cmd.strip() for _q, cmd in _IAC_START_COMMAND.findall(code))
-    selects_dockerfile = bool(_IAC_DOCKERFILE_BUILDER.search(code))
+    selects_dockerfile = bool(_IAC_DOCKERFILE_BUILDER.search(code)) or bool(
+        _IAC_IMAGE_SOURCE.search(code)
+    )
     if not has_start and not (selects_dockerfile and _dockerfile_sets_start(repo_path)):
         findings.append(
             _finding(
@@ -543,7 +552,9 @@ def check_cd_021(repo_path: Path) -> list[Finding]:
     *The descriptor selects it.* A Dockerfile the platform does not use is
     not a runtime definition. ``railway.json`` / ``railway.toml`` must set
     ``build.builder`` to ``DOCKERFILE``; an IaC file must say
-    ``builder: "DOCKERFILE"``. Railway would pick up a root Dockerfile on
+    ``builder: "DOCKERFILE"``, or source the service from the image the
+    canonical pipeline builds from that Dockerfile (``image(...)``). Railway
+    would pick up a root Dockerfile on
     its own, but then the choice lives in the platform's default rather
     than in the repository, which is the thing this rule exists to move.
 
@@ -579,14 +590,10 @@ def check_cd_021(repo_path: Path) -> list[Finding]:
         return findings
 
     if iac is not None:
-        try:
-            selects = bool(
-                _IAC_DOCKERFILE_BUILDER.search(
-                    iac.read_text(encoding="utf-8", errors="replace")
-                )
-            )
-        except OSError:
-            selects = False
+        _path, code = _read_iac(repo_path)
+        selects = code is not None and bool(
+            _IAC_DOCKERFILE_BUILDER.search(code) or _IAC_IMAGE_SOURCE.search(code)
+        )
         where = f'{rel} does not set builder: "DOCKERFILE"'
     else:
         build = (data or {}).get("build")
