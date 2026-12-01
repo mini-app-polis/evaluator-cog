@@ -1844,6 +1844,15 @@ def test_check_releaserc_assets_flags_missing_managed_file(tmp_path: Path) -> No
     )
 
 
+def test_check_releaserc_assets_ignores_the_github_plugin(tmp_path: Path) -> None:
+    """A configured @semantic-release/github after git does not hide git's assets."""
+    (tmp_path / ".releaserc.json").write_text(
+        '{"plugins":[["@semantic-release/git",{"assets":["CHANGELOG.md"]}],'
+        '["@semantic-release/github",{"successComment":false}]]}'
+    )
+    assert check_releaserc_assets(tmp_path) == []
+
+
 def test_check_releaserc_assets_passes_when_complete(tmp_path: Path) -> None:
     (tmp_path / ".releaserc.json").write_text(
         '{"plugins":[["@semantic-release/exec",{"prepareCmd":"uv version ${nextRelease.version} pyproject.toml"}],["@semantic-release/git",{"assets":["CHANGELOG.md","pyproject.toml"]}]]}'
