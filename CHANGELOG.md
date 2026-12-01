@@ -1,3 +1,10 @@
+## [3.72.7](https://github.com/mini-app-polis/evaluator-cog/compare/v3.72.6...v3.72.7) (2026-12-01)
+
+
+### Bug Fixes
+
+* **conformance:** count a canonical pipeline caller as using the shared release workflow for VER-003, VER-005 and VER-006 ([449ad3e](https://github.com/mini-app-polis/evaluator-cog/commit/449ad3e198224cecbfeb25578c6dc70119af9ca3))
+
 ## [3.72.6](https://github.com/mini-app-polis/evaluator-cog/compare/v3.72.5...v3.72.6) (2026-12-01)
 
 
