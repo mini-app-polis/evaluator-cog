@@ -66,7 +66,15 @@ _PRECOMMIT_SCANNERS = ("gitleaks", "detect-secrets", "trufflehog")
 # SEC-002
 _SECRET_USES = ("gitleaks/gitleaks-action@*",)
 _SECRET_RUNS = ("gitleaks", "trufflehog", "detect-secrets")
-_SECRET_WORKFLOW_TOKENS = ("security", "secret")
+# A job calling the shared security workflow, or calling a canonical
+# pipeline workflow that runs it as its security stage (pipeline.yml, or
+# stages-test.yml called directly), satisfies SEC-002..SEC-005.
+_SECRET_WORKFLOW_TOKENS = (
+    "security",
+    "secret",
+    "/pipeline.yml@",
+    "/stages-test.yml@",
+)
 
 # SEC-003
 _PY_AUDIT_RUNS = ("pip-audit",)

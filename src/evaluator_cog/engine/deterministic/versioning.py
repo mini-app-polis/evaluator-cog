@@ -82,9 +82,11 @@ def check_releaserc_assets(repo_path: Path) -> list[Finding]:
     for plugin in plugins:
         if isinstance(plugin, list) and len(plugin) >= 2:
             name, config = plugin[0], plugin[1]
-            if "@semantic-release/exec" in str(name):
+            # Exact names: "@semantic-release/git" is a prefix of
+            # "@semantic-release/github", whose config has no assets.
+            if str(name) == "@semantic-release/exec":
                 prepare_cmd = config.get("prepareCmd", "")
-            if "@semantic-release/git" in str(name):
+            if str(name) == "@semantic-release/git":
                 git_assets = config.get("assets", [])
 
     # Detect files written by prepareCmd

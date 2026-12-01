@@ -849,6 +849,34 @@ def test_inline_steps_still_satisfy_sec_003_004_005(tmp_path: Path) -> None:
     assert check_sec_005(repo) == []
 
 
+_PIPELINE_STAGES_CALL = (
+    "name: CI\n"
+    "on:\n"
+    "  pull_request:\n"
+    "    branches: [main]\n"
+    "jobs:\n"
+    "  stages:\n"
+    "    uses: mini-app-polis/.github/.github/workflows/stages-test.yml@v3\n"
+    "    with:\n"
+    "      profile: python-service\n"
+)
+
+
+def test_calling_the_pipeline_stages_satisfies_sec_002_to_005(tmp_path: Path) -> None:
+    """The canonical pipeline runs the shared security workflow as a stage."""
+    for ci in (
+        _PIPELINE_STAGES_CALL,
+        _PIPELINE_STAGES_CALL.replace("stages-test.yml@v3", "pipeline.yml@v3").replace(
+            "  stages:", "  pipeline:"
+        ),
+    ):
+        repo = _py_repo(tmp_path, ci)
+        assert check_sec_002(repo) == []
+        assert check_sec_003(repo) == []
+        assert check_sec_004(repo) == []
+        assert check_sec_005(repo) == []
+
+
 def test_sec_003_still_requires_the_delegating_job_to_gate(tmp_path: Path) -> None:
     """Delegation does not buy a way out of the gating requirement.
 
