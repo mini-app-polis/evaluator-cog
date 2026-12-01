@@ -1,3 +1,10 @@
+## [3.72.6](https://github.com/mini-app-polis/evaluator-cog/compare/v3.72.5...v3.72.6) (2026-12-01)
+
+
+### Bug Fixes
+
+* **conformance:** count the canonical pipeline's stages for CD-026, CD-031, TEST-012 and TEST-019 ([27ac545](https://github.com/mini-app-polis/evaluator-cog/commit/27ac5458e9b82312b45802233baf443c4db88eb4))
+
 ## [3.72.5](https://github.com/mini-app-polis/evaluator-cog/compare/v3.72.4...v3.72.5) (2026-12-01)
 
 
