@@ -827,9 +827,11 @@ def check_terraform_versions_pinned(
 
 # VER-006: semantic-release and its plugins come from the fleet's shared
 # lockfile, through the shared release workflow or the semantic-release
-# action in mini-app-polis/.github. Either reference passes.
+# action in mini-app-polis/.github. Either reference passes, and so does a
+# call to the canonical pipeline (pipeline.yml), whose release stage is the
+# shared release workflow.
 _SHARED_RELEASE_WORKFLOW = re.compile(
-    r"mini-app-polis/\.github/\.github/workflows/release\.ya?ml@"
+    r"mini-app-polis/\.github/\.github/workflows/(?:release|pipeline)\.ya?ml@"
 )
 _SHARED_RELEASE_ACTION = re.compile(
     r"mini-app-polis/\.github/\.github/actions/semantic-release@"

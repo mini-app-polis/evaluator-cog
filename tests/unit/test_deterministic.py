@@ -434,6 +434,20 @@ def test_check_ci_passes_the_shared_release_workflow(tmp_path: Path) -> None:
     assert "VER-006" not in rule_ids
 
 
+def test_check_ci_passes_a_canonical_pipeline_caller(tmp_path: Path) -> None:
+    """pipeline.yml's release stage is the shared release workflow."""
+    rule_ids = _ci(
+        tmp_path,
+        "jobs:\n"
+        "  pipeline:\n"
+        "    uses: mini-app-polis/.github/.github/workflows/pipeline.yml@v3\n"
+        "    secrets: inherit\n",
+    )
+    assert "VER-003" not in rule_ids
+    assert "VER-005" not in rule_ids
+    assert "VER-006" not in rule_ids
+
+
 _LOCAL_RELEASE_CI = """\
 jobs:
   release:
