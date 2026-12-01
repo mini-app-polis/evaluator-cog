@@ -1,3 +1,10 @@
+## [3.72.8](https://github.com/mini-app-polis/evaluator-cog/compare/v3.72.7...v3.72.8) (2026-12-01)
+
+
+### Bug Fixes
+
+* **conformance:** count the canonical pipeline's test database for TEST-009, and an image-sourced Railway service built from the root Dockerfile for CD-017 and CD-021 ([d071786](https://github.com/mini-app-polis/evaluator-cog/commit/d071786396efbf4a5aea4547a732bde6cac72348))
+
 ## [3.72.7](https://github.com/mini-app-polis/evaluator-cog/compare/v3.72.6...v3.72.7) (2026-12-01)
 
 
