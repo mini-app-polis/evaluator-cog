@@ -1,3 +1,12 @@
+## [3.72.5](https://github.com/mini-app-polis/evaluator-cog/compare/v3.72.4...v3.72.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* **conformance:** count the canonical pipeline's security stage for SEC-002..005, and match semantic-release plugins by exact name for VER-008 ([30222b8](https://github.com/mini-app-polis/evaluator-cog/commit/30222b80159f6089234d4b8fb8833682403d32af))
+* **deps:** bump miniapppolis-common-utils to 9.14.4 ([2345393](https://github.com/mini-app-polis/evaluator-cog/commit/23453939466b42eb815bb35a1c44175f43f86580))
+* **deps:** bump the minor-and-patch group with 4 updates ([f4642dc](https://github.com/mini-app-polis/evaluator-cog/commit/f4642dcf8fa896169fdfd5ddc822f135ecbf895d))
+
 ## [3.72.4](https://github.com/mini-app-polis/evaluator-cog/compare/v3.72.3...v3.72.4) (2026-11-23)
 
 
