@@ -26,7 +26,13 @@ from evaluator_cog.engine.deterministic._terraform import (
     terraform_resources,
     terraform_root,
 )
-from evaluator_cog.engine.deterministic._workflows import load_workflows
+from evaluator_cog.engine.deterministic._workflows import (
+    calls_canonical_pipeline,
+    canonical_pipeline_input,
+    canonical_pipeline_jobs,
+    canonical_pipeline_workflow,
+    load_workflows,
+)
 
 #: CD-026's canonical job names.
 #:
@@ -124,7 +130,13 @@ def check_canonical_ci_job_names(repo_path: Path) -> list[Finding]:
     if _calls_pipeline(jobs):
         return findings
 
-    for name in jobs:
+    for name, job in jobs.items():
+        # A job calling one of the canonical pipeline's stage workflows is a
+        # stage of that pipeline, named by the pipeline's own stage graph.
+        if isinstance(job, dict) and calls_canonical_pipeline(
+            str(job.get("uses") or "")
+        ):
+            continue
         if name not in _CANONICAL_CI_JOBS:
             findings.append(
                 _finding(
@@ -528,9 +540,27 @@ def _delegates_coverage(repo_path: Path) -> bool:
     return False
 
 
+def _pipeline_measures_coverage(repo_path: Path) -> bool:
+    """True when a Python repo's CI runs the canonical pipeline's unit stage with coverage.
+
+    The unit stage appends ``unit-pytest-args`` to its pytest, and that
+    input's default turns coverage on, so a caller measures coverage unless
+    it passes the input without ``--cov``. A Node repo's unit stage runs a
+    package.json script instead, which the inline checks below read.
+    """
+    if not (repo_path / "pyproject.toml").is_file():
+        return False
+    return any(
+        "--cov" in canonical_pipeline_input(job, "unit-pytest-args")
+        for job in canonical_pipeline_jobs(load_workflows(repo_path), stage="test")
+    )
+
+
 def _measures_coverage(repo_path: Path, ci_text: str) -> bool:
     """True when CI runs the tests with coverage, inline or by delegation."""
     if "--cov" in ci_text or "pytest-cov" in ci_text or _delegates_coverage(repo_path):
+        return True
+    if _pipeline_measures_coverage(repo_path):
         return True
     if "--coverage" in ci_text or "test:coverage" in ci_text:
         return True
@@ -606,7 +636,8 @@ def check_coverage_floor(repo_path: Path) -> list[Finding]:
                 "testing_coverage",
                 "Coverage is not measured in CI: ci.yml runs no pytest --cov, "
                 "vitest --coverage or test:coverage, and no job calls the shared "
-                "python-test.yml with coverage on.",
+                "python-test.yml or the canonical pipeline's test stage with "
+                "coverage on.",
                 "Call mini-app-polis/.github's python-test.yml as the `test` job, "
                 "or add --cov (pytest) or --coverage (vitest) to the test step.",
             )
@@ -2079,12 +2110,18 @@ def check_cd_031(repo_path: Path) -> list[Finding]:
       by the catalog or evaluator that release ships;
     - a Terraform root, with no releases, evaluates after ``terraform
       apply``.
-    """
-    from evaluator_cog.engine.deterministic._workflows import load_workflows
 
+    The canonical pipeline's pre-release evaluation stage is that request,
+    placed by the pipeline: after the test stage and the build, before the
+    release, on every push to main. A push-triggered job calling
+    ``pipeline.yml``, or ``stages-evaluate.yml`` with ``phase: pre-release``,
+    satisfies the rule when no job calls evaluate.yml; a job that does is
+    still checked for where it runs.
+    """
     CHECK_ID = "CD-031"
     findings: list[Finding] = []
     evaluate_jobs = []
+    pipeline_evaluates = False
     terraform_root = False
     for wf in load_workflows(repo_path):
         if any(step.run_invokes("terraform apply") for step in wf.steps):
@@ -2098,7 +2135,17 @@ def check_cd_031(repo_path: Path) -> list[Finding]:
                 for pattern in _EVALUATE_WORKFLOWS
             ):
                 evaluate_jobs.append((wf, by_id, job))
+        pipeline_evaluates = pipeline_evaluates or any(
+            canonical_pipeline_workflow(job.uses) == "pipeline.yml"
+            or (
+                canonical_pipeline_workflow(job.uses) == "stages-evaluate.yml"
+                and job.inputs.get("phase", "").strip() == "pre-release"
+            )
+            for job in wf.jobs
+        )
 
+    if not evaluate_jobs and pipeline_evaluates:
+        return findings
     if not evaluate_jobs:
         findings.append(
             _finding(

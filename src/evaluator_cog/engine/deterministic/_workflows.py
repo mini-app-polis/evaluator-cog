@@ -92,7 +92,8 @@ class Job:
     #: Job ids this job waits for. ``needs:`` may be a string or a list.
     needs: list[str] = field(default_factory=list)
     steps: list[Step] = field(default_factory=list)
-    #: The inputs a reusable-workflow job passes (``with:``), as text.
+    #: The inputs a reusable-workflow job passes (``with:``), as text; an
+    #: input given no value is the empty string.
     inputs: dict[str, str] = field(default_factory=dict)
 
 
@@ -189,7 +190,8 @@ def load_workflows(repo_path: Path) -> list[Workflow]:
                     continue_on_error=job_coe,
                     needs=needs,
                     inputs={
-                        str(k): str(v) for k, v in (job_data.get("with") or {}).items()
+                        str(k): "" if v is None else str(v)
+                        for k, v in (job_data.get("with") or {}).items()
                     }
                     if isinstance(job_data.get("with"), dict)
                     else {},
@@ -261,3 +263,66 @@ def reusable_workflow_jobs(
             if any(token in ref for token in name_tokens):
                 hits.append(job)
     return hits
+
+
+#: A call to the canonical pipeline in mini-app-polis/.github: ``pipeline.yml``,
+#: which runs every stage, or one of the ``stages-<stage>.yml`` workflows it
+#: composes, which a repository may call directly as jobs of its own ci.yml.
+#: Matched by path, so the remote ``<org>/.github/.github/workflows/...@<ref>``
+#: and the source repository's local ``./`` and ``$/`` spellings all count.
+_CANONICAL_PIPELINE_CALL = re.compile(
+    r"(?:^|/)\.github/workflows/(?P<file>pipeline|stages-(?P<stage>[a-z-]+))\.yml(?:@|$)"
+)
+
+#: The canonical pipeline's input defaults that rules read when a caller
+#: leaves the input out: the values ``stages-test.yml`` declares, which
+#: ``pipeline.yml`` passes through (mini-app-polis/.github README, "Test
+#: stages", Inputs).
+CANONICAL_PIPELINE_DEFAULTS: dict[str, str] = {
+    "typecheck": "uv run mypy src/",
+    "unit-pytest-args": "--cov=src --cov-report=term-missing",
+}
+
+
+def canonical_pipeline_workflow(uses: str) -> str | None:
+    """The canonical pipeline workflow a job's ``uses:`` calls, or None.
+
+    ``pipeline.yml`` or ``stages-<stage>.yml``, by file name.
+    """
+    match = _CANONICAL_PIPELINE_CALL.search(uses.strip().lower())
+    return f"{match.group('file')}.yml" if match else None
+
+
+def calls_canonical_pipeline(uses: str, stage: str | None = None) -> bool:
+    """True when a job's ``uses:`` calls the canonical pipeline.
+
+    With ``stage``, only a call that runs that stage: ``pipeline.yml``, which
+    runs them all, or ``stages-<stage>.yml``.
+    """
+    called = canonical_pipeline_workflow(uses)
+    if called is None:
+        return False
+    return stage is None or called in ("pipeline.yml", f"stages-{stage}.yml")
+
+
+def canonical_pipeline_jobs(
+    workflows: list[Workflow], stage: str | None = None
+) -> list[Job]:
+    """Jobs calling the canonical pipeline (or, with ``stage``, that stage)."""
+    return [
+        job
+        for wf in workflows
+        for job in wf.jobs
+        if calls_canonical_pipeline(job.uses, stage)
+    ]
+
+
+def canonical_pipeline_input(job: Job, name: str) -> str:
+    """The value a canonical-pipeline job runs with for input ``name``.
+
+    The caller's ``with:`` value when it passes one, otherwise the default in
+    :data:`CANONICAL_PIPELINE_DEFAULTS`.
+    """
+    if name in job.inputs:
+        return job.inputs[name]
+    return CANONICAL_PIPELINE_DEFAULTS[name]

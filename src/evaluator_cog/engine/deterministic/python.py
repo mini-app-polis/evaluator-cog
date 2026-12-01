@@ -15,6 +15,11 @@ from evaluator_cog.engine.deterministic._shared import (
     declares_shared_library,
     production_python_text,
 )
+from evaluator_cog.engine.deterministic._workflows import (
+    canonical_pipeline_input,
+    canonical_pipeline_jobs,
+    load_workflows,
+)
 from evaluator_cog.engine.deterministic.docs import (
     check_split_package_identity,
 )
@@ -584,6 +589,10 @@ def _workflows_invoke_mypy(repo_path: Path) -> bool:
     Comment lines are skipped: a comment explaining why mypy is not run is
     not a step that runs it. The literal is enough otherwise — a `run:` step
     and the `typecheck:` input to python-test.yml both carry it.
+
+    A job calling the canonical pipeline's test stage runs its `typecheck`
+    input in lint, and that input's default is mypy, so such a job runs mypy
+    unless it passes a `typecheck` that does not.
     """
     workflows = repo_path / ".github" / "workflows"
     if not workflows.is_dir():
@@ -592,7 +601,10 @@ def _workflows_invoke_mypy(repo_path: Path) -> bool:
         for line in yml.read_text().lower().splitlines():
             if "mypy" in line and not line.lstrip().startswith("#"):
                 return True
-    return False
+    return any(
+        "mypy" in canonical_pipeline_input(job, "typecheck")
+        for job in canonical_pipeline_jobs(load_workflows(repo_path), stage="test")
+    )
 
 
 def check_mypy_in_ci(repo_path: Path) -> list[Finding]:
