@@ -2109,7 +2109,8 @@ def check_cd_031(repo_path: Path) -> list[Finding]:
       graded;
     - a fleet-scope request (``scope: fleet``: ecosystem-standards and
       evaluator-cog) runs after the release, since the fleet must be graded
-      by the catalog or evaluator that release ships;
+      by the catalog or evaluator that release ships — a job that needs a
+      ``pipeline.yml`` caller is after it, since the pipeline releases;
     - a Terraform root, with no releases, evaluates after ``terraform
       apply``.
 
@@ -2178,6 +2179,11 @@ def check_cd_031(repo_path: Path) -> list[Finding]:
             fnmatch.fnmatch(job.uses.strip(), pattern)
             for pattern in _SHARED_RELEASE_WORKFLOWS
         ):
+            return True
+        # The canonical pipeline runs the release (and the deploy after it)
+        # as its own stages, so a job that needs it runs after the change
+        # ships.
+        if job.uses and canonical_pipeline_workflow(job.uses) == "pipeline.yml":
             return True
         if any(
             step.run_invokes("semantic-release")
