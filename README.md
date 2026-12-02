@@ -160,12 +160,10 @@ Add the `evaluate` job to `ci.yml`, after `release`:
 new evaluator invalidates every repository's last result at once, where every
 other release invalidates one.
 
-In evaluator-cog the sweep runs after the `deploy` job, which calls the
-shared `lambda-deploy.yml` on the release tag and finishes only once AWS
-reports the new code's checksum. So a fleet pass is always consumed by the
-evaluator the release built. The deploy cannot trigger itself on `release:
-published`: semantic-release publishes with `GITHUB_TOKEN`, and GitHub starts
-no workflows from that token's events.
+In evaluator-cog the sweep is the `evaluate-fleet` job, after the canonical
+pipeline (`.github/workflows/ci.yml`) has deployed the release to the
+production function and verified that the function runs its zip. So a fleet
+pass is always consumed by the evaluator the release built.
 
 The contract is fire-and-forget. CI posts, reads a 202, and exits; the
 evaluation runs after the runner is gone. What CI reports is whether the
