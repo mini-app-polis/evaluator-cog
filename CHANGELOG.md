@@ -1,3 +1,10 @@
+# [3.73.0](https://github.com/mini-app-polis/evaluator-cog/compare/v3.72.8...v3.73.0) (2026-12-02)
+
+
+### Features
+
+* **ci:** call the canonical pipeline's pipeline.yml as a thin caller, deploying the Lambda in the production environment ([efc5718](https://github.com/mini-app-polis/evaluator-cog/commit/efc571854b52a5e011651af785e02f22c8927ea8))
+
 ## [3.72.8](https://github.com/mini-app-polis/evaluator-cog/compare/v3.72.7...v3.72.8) (2026-12-01)
 
 
