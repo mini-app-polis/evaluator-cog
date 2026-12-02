@@ -1,84 +1,62 @@
 name: CI
+
+# The canonical pipeline, from mini-app-polis/.github at its current major
+# (that repository's README, "The canonical pipeline"), with this
+# repository's inputs: python-service, deployed as one AWS Lambda behind its
+# SQS queue. Every stage is a job of this one run, so the run's graph shows
+# every stage of a commit with its result.
+#
+# The Lambda is the production function and there is no development one,
+# so no lambda-function-name-development is passed: on dev a commit is
+# tested and built, and deploy and verify skip development and say so.
 on:
   push:
     branches: [main, dev]
   pull_request:
-    branches: [main, dev]
 
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  # Delegates to the fleet's shared security workflow: gitleaks over
-  # full history, pip-audit against the resolved dependency set, semgrep,
-  # and a CycloneDX SBOM retained as a build artifact. The steps live in
-  # mini-app-polis/.github so the pinned tool versions and the gating
-  # decisions are in one place; see that repo's README for the inputs.
-  security:
-    uses: mini-app-polis/.github/.github/workflows/security.yml@v3
-    with:
-      language: python
-      package-manager: uv
-
-  # Lock check, lint, format and tests, from the shared workflow so every
-  # cog's `test` stage is the same stage. See mini-app-polis/.github.
-  test:
-    uses: mini-app-polis/.github/.github/workflows/python-test.yml@v3
-    with:
-      # The Lambda runtime's Python: infra's runtime for this function,
-      # and the deploy job's python-version below.
-      python-version: "3.14"
-      # TEST-012. Without this input the shared workflow skips its
-      # typecheck step and says nothing, which is how this repo went
-      # untyped.
-      typecheck: "uv run mypy src/"
-
-  release:
-    needs: [test, security]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+  # The pipeline's stages ask for these, and GitHub checks a reusable
+  # workflow's permissions before any job's `if`; each stage is granted
+  # only its own.
+  pipeline:
     permissions:
       contents: write
       issues: write
       pull-requests: write
-    # VER-006: semantic-release and its plugins from the fleet's shared lockfile.
-    uses: mini-app-polis/.github/.github/workflows/release.yml@v3
-
-  # The worker is deployed here, as a job, rather than by a workflow's own
-  # trigger: a release published with GITHUB_TOKEN starts no workflows.
-  deploy:
-    needs: release
-    if: needs.release.outputs.tag != ''
-    permissions:
       id-token: write
-      contents: read
-    uses: mini-app-polis/.github/.github/workflows/lambda-deploy.yml@v3
+      packages: write
+      statuses: write
+    uses: mini-app-polis/.github/.github/workflows/pipeline.yml@v3
     with:
-      ref: ${{ needs.release.outputs.tag }}
-      # These three match the function declared in mini-app-polis/infra; the deploy refuses a function
-      # whose architecture differs.
-      handler: evaluator_cog.adapters.lambda_worker.lambda_handler
-      architecture: arm64
+      profile: python-service
       python-version: "3.14"
-      role-arn: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-      region: ${{ vars.AWS_REGION }}
-      function-name: ${{ vars.AWS_FUNCTION_NAME }}
+      # The unit stage runs tests/unit alone (pyproject's testpaths lists
+      # tests/integration too, for a local `uv run pytest` of everything);
+      # pyproject's coverage floor is for the whole suite, which the
+      # integration stage runs (tests/integration plus tests/unit here), so
+      # the floor gates there.
+      unit-pytest-args: "tests/unit --cov=src --cov-report=term-missing --cov-fail-under=0"
+      integration-pytest-args: "tests/unit --cov=src --cov-report=term-missing"
+      # These match the function declared in mini-app-polis/infra; the
+      # deploy refuses an artifact built for anything else.
+      lambda-handler: evaluator_cog.adapters.lambda_worker.lambda_handler
+      lambda-architecture: arm64
+      aws-role-arn: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+      aws-region: ${{ vars.AWS_REGION }}
+      lambda-function-name: ${{ vars.AWS_FUNCTION_NAME }}
+    # The promote App's credentials for the release, the evaluation key and
+    # the errors channel's webhook, which the pipeline passes to its stages.
+    secrets: inherit
 
-  # A fleet sweep, not a single repository. A new evaluator can reach a
-  # different verdict on every repo in the fleet, so all of them are stale
-  # at once — and the checks that scope to no repository have nowhere
-  # else to run.
-  #
-  # The sweep must run on the evaluator this release built, which is the
-  # entire reason for the trigger — so it waits on the deploy job, which
-  # does not finish until AWS reports the new code's checksum. A fixed
-  # sleep was the Railway-era answer and outlived Railway: with no deploy
-  # actually running, it only delayed a sweep of the old code.
-  evaluate:
-    needs: deploy
+  # A new evaluator invalidates every repository's last result, so once
+  # production runs the release, the whole fleet is graded again by it. The
+  # pipeline's own evaluations grade this repository alone.
+  evaluate-fleet:
+    needs: pipeline
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.pipeline.outputs.deployed == 'true'
     uses: mini-app-polis/.github/.github/workflows/evaluate.yml@v3
     with:
       scope: fleet
