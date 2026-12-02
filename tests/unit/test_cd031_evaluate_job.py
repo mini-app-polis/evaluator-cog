@@ -112,6 +112,25 @@ def test_flags_a_fleet_pass_before_the_release(tmp_path: Path) -> None:
     assert "does not run after the change ships" in check_cd_031(repo)[0]["finding"]
 
 
+_PIPELINE = """
+  pipeline:
+    uses: mini-app-polis/.github/.github/workflows/pipeline.yml@v3
+    secrets: inherit
+"""
+
+
+def test_passes_a_fleet_pass_after_the_canonical_pipeline(tmp_path: Path) -> None:
+    """The pipeline releases and deploys, so a job that needs it runs after
+    the change ships."""
+    repo = _ci(tmp_path, _PIPELINE + _evaluate("pipeline", _FLEET))
+    assert check_cd_031(repo) == []
+
+
+def test_flags_a_fleet_pass_beside_the_canonical_pipeline(tmp_path: Path) -> None:
+    repo = _ci(tmp_path, _PIPELINE + _TEST + _evaluate("[test, security]", _FLEET))
+    assert "does not run after the change ships" in check_cd_031(repo)[0]["finding"]
+
+
 def test_passes_the_shared_workflows_repo_calling_its_own_copy(
     tmp_path: Path,
 ) -> None:
