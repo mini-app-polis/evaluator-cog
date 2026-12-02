@@ -1,3 +1,10 @@
+## [3.73.1](https://github.com/mini-app-polis/evaluator-cog/compare/v3.73.0...v3.73.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **cd-031:** count a canonical pipeline caller as shipping the release ([175008f](https://github.com/mini-app-polis/evaluator-cog/commit/175008f0e0ee5633a2f0d1d226967b8591e349c5))
+
 # [3.73.0](https://github.com/mini-app-polis/evaluator-cog/compare/v3.72.8...v3.73.0) (2026-12-02)
 
 
