@@ -16,7 +16,7 @@ dependencies = [
     # this package's own code justified — dropping the web server is what
     # made that visible rather than what broke it.
     "pydantic>=2.6,<3.0",
-    "sentry-sdk>=2.0,<3.0",
+    "sentry-sdk>=2.0,<4.0",
     "pyyaml>=6.0,<7.0",
 ]
 
