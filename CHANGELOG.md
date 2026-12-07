@@ -1,3 +1,17 @@
+## [3.73.2](https://github.com/mini-app-polis/evaluator-cog/compare/v3.73.1...v3.73.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** bump miniapppolis-common-utils to 9.14.5 ([18a718d](https://github.com/mini-app-polis/evaluator-cog/commit/18a718d1ca6c940e702a64d55eefa544244a28b3))
+* **deps:** bump miniapppolis-common-utils to 9.15.0 ([efeb1bb](https://github.com/mini-app-polis/evaluator-cog/commit/efeb1bb6e0af92e236fa89ee9fd9f9d016cc341c))
+* **deps:** bump miniapppolis-common-utils to 9.15.1 ([1336af9](https://github.com/mini-app-polis/evaluator-cog/commit/1336af9aadae7d6a756db9e39e1c7a6bcadfe8cc))
+* **deps:** bump miniapppolis-common-utils to 9.16.0 ([d89a599](https://github.com/mini-app-polis/evaluator-cog/commit/d89a59959022be0e26bc8e1f1f428176bf07224c))
+* **deps:** bump miniapppolis-common-utils to 9.16.1 ([357caee](https://github.com/mini-app-polis/evaluator-cog/commit/357caee33f1228000b2c4bda7a11d97954f80fe8))
+* **deps:** bump sentry-sdk from 2.75.0 to 3.0.1 in the majors group ([8a902e2](https://github.com/mini-app-polis/evaluator-cog/commit/8a902e2859e8d4b0fa2e1c95c8d7bbc09759fb6d))
+* **deps:** bump the minor-and-patch group with 2 updates ([30981c7](https://github.com/mini-app-polis/evaluator-cog/commit/30981c7cd477097dbf9fe70e1fc98fc9c7bf2a9e))
+* **deps:** patch vulnerable dependencies (filelock) ([786a343](https://github.com/mini-app-polis/evaluator-cog/commit/786a34374de7b26c9b6a7305d3bc680bb23325fd))
+
 ## [3.73.1](https://github.com/mini-app-polis/evaluator-cog/compare/v3.73.0...v3.73.1) (2026-12-02)
 
 
