@@ -1,3 +1,10 @@
+# [3.74.0](https://github.com/mini-app-polis/evaluator-cog/compare/v3.73.7...v3.74.0) (2026-12-10)
+
+
+### Features
+
+* **conformance:** grade pull-request commits and keep their clean runs quiet ([17a0d76](https://github.com/mini-app-polis/evaluator-cog/commit/17a0d76d8a93ae77e9f5cd82b0ec4c49df56b2f1))
+
 ## [3.73.7](https://github.com/mini-app-polis/evaluator-cog/compare/v3.73.6...v3.73.7) (2026-12-10)
 
 
