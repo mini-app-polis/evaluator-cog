@@ -38,11 +38,12 @@ class FindingCreate(PipelineEvaluationCreate):
     is exactly the shared model's.
     """
 
-    phase: Literal["pre-release", "post-release"] | None = Field(
+    phase: Literal["pre-release", "post-release", "pull-request"] | None = Field(
         default=None,
         description=(
             "pre-release or post-release when the release path asked for "
-            "the evaluation; null otherwise."
+            "the evaluation, pull-request when a pull request did; null "
+            "otherwise."
         ),
     )
 

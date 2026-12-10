@@ -51,7 +51,7 @@ evaluator-cog/
 
 | Flow | Source value | Trigger | What it evaluates |
 | --- | --- | --- | --- |
-| `conformance` (deterministic) | `conformance_deterministic` | An `evaluation.repository` message, from `POST /v1/evaluations/runs` on a repository's release or `POST /v1/evaluations/fleet` (`mode='deterministic'`) | Structural — file/AST/YAML rule checks |
+| `conformance` (deterministic) | `conformance_deterministic` | An `evaluation.repository` message, from `POST /v1/evaluations/runs` on a repository's release or pull request (`phase: pull-request`, graded by its `sha`), or `POST /v1/evaluations/fleet` (`mode='deterministic'`) | Structural — file/AST/YAML rule checks |
 | `conformance` (LLM) | `conformance_llm` | The same messages with `mode='llm'` | Structural — soft rule assessment by Claude |
 | introspection (EVAL-007) | `standards_drift` | An `evaluation.introspection` message, once per **fleet pass** | Catalog vs evaluator drift |
 | introspection (EVAL-003) | `data_quality` | An `evaluation.introspection` message, once per **fleet pass** | Quality of stored findings |

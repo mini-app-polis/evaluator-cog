@@ -62,8 +62,12 @@ __all__ = ["UnprocessableMessage", "process_message"]
 
 log = logger_mod.get_logger()
 
-#: The release phases a repository message may name.
-_PHASES = frozenset({"pre-release", "post-release"})
+#: The phases a repository message may name: where in a release it sits, or
+#: a commit a pull request proposes.
+_PHASES = frozenset({"pre-release", "post-release", "pull-request"})
+
+#: The phase whose evaluation grades a commit that is not on main.
+_PULL_REQUEST = "pull-request"
 
 
 class RepositoryPayload(EvaluationRepositoryPayload):
@@ -75,7 +79,9 @@ class RepositoryPayload(EvaluationRepositoryPayload):
     """
 
     sha: str | None = Field(default=None, description="The commit to evaluate.")
-    phase: str | None = Field(default=None, description="pre-release or post-release.")
+    phase: str | None = Field(
+        default=None, description="pre-release, post-release or pull-request."
+    )
 
 
 class RepositoryMessage(QueueMessage[RepositoryPayload]):
@@ -243,7 +249,12 @@ def _report_run(
     # already meant both "clean run" and "the job was destroyed before it
     # started" — the ambiguity that let a stub Lambda eat five
     # evaluations without anyone noticing.
-    ctx.report.send(notable=True)
+    #
+    # Except a pull request's: it never notifies. The pull request reads its
+    # result from the API's outcome endpoint, so a clean run is logged only.
+    # A run the evaluator could not complete still reports, because that is
+    # a fault in this cog, not a finding about the pull request.
+    ctx.report.send(notable=event.phase != _PULL_REQUEST)
 
 
 def _report_introspection(*, ctx: RunContext) -> None:
