@@ -11,6 +11,10 @@ from evaluator_cog.engine.deterministic._shared import (
     Finding,
     _finding,
 )
+from evaluator_cog.engine.deterministic._workflows import (
+    canonical_pipeline_jobs,
+    load_workflows,
+)
 
 
 def check_meta_release_pipeline_wired(repo_path: Path) -> list[Finding]:
@@ -28,6 +32,8 @@ def check_meta_release_pipeline_wired(repo_path: Path) -> list[Finding]:
             except OSError:
                 continue
 
+    # A caller of the canonical pipeline releases through the pipeline's
+    # release stage, which runs semantic-release on main.
     has_sem_rel_wf = any(
         s in workflow_blob
         for s in (
@@ -35,7 +41,7 @@ def check_meta_release_pipeline_wired(repo_path: Path) -> list[Finding]:
             "npx semantic-release",
             "semantic_release",
         )
-    )
+    ) or bool(canonical_pipeline_jobs(load_workflows(repo_path), "release"))
     has_rel_hook = (
         (repo_path / ".releaserc.json").exists()
         or (repo_path / ".releaserc.cjs").exists()

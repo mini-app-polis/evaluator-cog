@@ -60,6 +60,28 @@ def test_meta001_flags_missing_semantic_release_workflow() -> None:
     assert any("semantic-release" in x["finding"].lower() for x in f)
 
 
+def test_meta001_accepts_a_caller_of_the_canonical_pipeline() -> None:
+    root = _repo(
+        {
+            ".github/workflows/ci.yml": """name: CI
+on:
+  push:
+    branches: [main, dev]
+jobs:
+  pipeline:
+    uses: mini-app-polis/.github/.github/workflows/pipeline.yml@v3
+    with:
+      profile: catalog
+    secrets: inherit
+""",
+            ".releaserc.json": "{}",
+            "package.json": '{"devDependencies":{"semantic-release":"22.0.0"}}',
+        }
+    )
+    f = check_meta_release_pipeline_wired(root)
+    assert not any("semantic-release" in x["finding"].lower() for x in f)
+
+
 def test_meta001_flags_missing_releaserc() -> None:
     root = _repo(
         {
