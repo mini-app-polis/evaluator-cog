@@ -873,7 +873,12 @@ _SHARED_RELEASE_ACTION = re.compile(
 # local call counts as the shared workflow only where that workflow runs the
 # shared semantic-release action held in the same repository.
 _LOCAL_RELEASE_WORKFLOW = re.compile(
-    r"uses:\s*['\"]?\./\.github/workflows/(release\.ya?ml)\b"
+    r"uses:\s*['\"]?\./\.github/workflows/((?:release|pipeline)\.ya?ml)\b"
+)
+#: A workflow of mini-app-polis/.github calling its own release.yml, as
+#: pipeline.yml does: by `$/` or by local path.
+_CALLS_OWN_RELEASE_WORKFLOW = re.compile(
+    r"uses:\s*['\"]?(?:\$|\.)/\.github/workflows/release\.ya?ml\b"
 )
 # An inline install of the release tooling, which VER-006 rules out:
 # `npm install`/`npm i` naming semantic-release or a plugin, on one logical
@@ -897,7 +902,13 @@ _RELEASERC_FILES = (
 
 
 def _calls_local_shared_release(repo_path: Path, content: str) -> bool:
-    """Whether ci.yml calls this repository's own copy of the shared release workflow."""
+    """Whether ci.yml calls this repository's own copy of the shared release workflow.
+
+    mini-app-polis/.github calls its own release.yml, or its own pipeline.yml,
+    whose release stage is that release.yml. Either counts only when the
+    release workflow runs the shared semantic-release action the repository
+    holds.
+    """
     match = _LOCAL_RELEASE_WORKFLOW.search(content)
     if not match:
         return False
@@ -905,8 +916,13 @@ def _calls_local_shared_release(repo_path: Path, content: str) -> bool:
         repo_path / ".github" / "actions" / "semantic-release" / "action.yml"
     ).is_file():
         return False
+    workflows = repo_path / ".github" / "workflows"
     try:
-        workflow = (repo_path / ".github" / "workflows" / match.group(1)).read_text()
+        workflow = (workflows / match.group(1)).read_text()
+        if match.group(1).startswith("pipeline"):
+            if not _CALLS_OWN_RELEASE_WORKFLOW.search(workflow):
+                return False
+            workflow = (workflows / "release.yml").read_text()
     except OSError:
         return False
     return "/.github/actions/semantic-release" in workflow

@@ -490,6 +490,38 @@ def test_check_ci_flags_a_local_release_workflow_without_the_shared_action(
     assert "VER-003" in rule_ids
 
 
+_LOCAL_PIPELINE_CI = """
+on: [push, pull_request]
+jobs:
+  pipeline:
+    uses: ./.github/workflows/pipeline.yml
+    with:
+      profile: shared-workflows
+    secrets: inherit
+"""
+
+
+def _local_pipeline_workflow(tmp_path: Path, calls_release: bool) -> None:
+    _local_release_workflow(tmp_path, with_shared_action=True)
+    release = "    uses: $/.github/workflows/release.yml\n" if calls_release else ""
+    (tmp_path / ".github" / "workflows" / "pipeline.yml").write_text(
+        "on:\n  workflow_call:\njobs:\n  release:\n" + release
+    )
+
+
+def test_check_ci_passes_the_pipeline_repos_own_pipeline(tmp_path: Path) -> None:
+    """mini-app-polis/.github calls its own pipeline.yml, whose release stage is its release.yml."""
+    _local_pipeline_workflow(tmp_path, calls_release=True)
+    rule_ids = _ci(tmp_path, _LOCAL_PIPELINE_CI)
+    assert "VER-003" not in rule_ids
+    assert "VER-005" not in rule_ids
+
+
+def test_check_ci_flags_a_local_pipeline_that_calls_no_release(tmp_path: Path) -> None:
+    _local_pipeline_workflow(tmp_path, calls_release=False)
+    assert "VER-003" in _ci(tmp_path, _LOCAL_PIPELINE_CI)
+
+
 def test_check_ci_passes_the_shared_action_in_a_job_of_its_own(tmp_path: Path) -> None:
     """common-python-utils' shape: its own job, steps around the shared action."""
     rule_ids = _ci(tmp_path, _SHARED_ACTION_CI)
