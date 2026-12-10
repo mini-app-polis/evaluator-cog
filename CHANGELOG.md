@@ -1,3 +1,10 @@
+## [3.73.7](https://github.com/mini-app-polis/evaluator-cog/compare/v3.73.6...v3.73.7) (2026-12-10)
+
+
+### Bug Fixes
+
+* **delivery:** .github's own pipeline call releases through its release.yml (VER-003, VER-005, VER-006) ([b1863c7](https://github.com/mini-app-polis/evaluator-cog/commit/b1863c75d6fee31813d5b2479a41aaaf78c8088d))
+
 ## [3.73.6](https://github.com/mini-app-polis/evaluator-cog/compare/v3.73.5...v3.73.6) (2026-12-10)
 
 
