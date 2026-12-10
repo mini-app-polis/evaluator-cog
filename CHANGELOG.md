@@ -1,3 +1,10 @@
+## [3.73.5](https://github.com/mini-app-polis/evaluator-cog/compare/v3.73.4...v3.73.5) (2026-12-10)
+
+
+### Bug Fixes
+
+* **meta:** a caller of the canonical pipeline releases with semantic-release (META-001) ([9c0d850](https://github.com/mini-app-polis/evaluator-cog/commit/9c0d850a89a3b3050244900d5a39ccfc47a0dadc))
+
 ## [3.73.4](https://github.com/mini-app-polis/evaluator-cog/compare/v3.73.3...v3.73.4) (2026-12-10)
 
 
