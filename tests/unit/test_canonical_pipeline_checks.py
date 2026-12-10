@@ -230,6 +230,32 @@ def test_cd_042_skips_reusable_workflows(tmp_path: Path) -> None:
     assert check_cd_042(repo) == []
 
 
+def test_cd_042_accepts_a_local_shared_call_in_the_pipeline_source(
+    tmp_path: Path,
+) -> None:
+    """mini-app-polis/.github calls its own promote.yml by local path."""
+    wf = (
+        "on:\n  push:\n    branches: [dev]\n"
+        "jobs:\n  promote:\n    uses: ./.github/workflows/promote.yml\n"
+    )
+    repo = _write(_passing_repo(tmp_path), ".github/workflows/promotion.yml", wf)
+    assert check_cd_042(repo, repo_type="shared-workflows") == []
+
+
+def test_cd_042_flags_a_local_call_outside_the_pipeline_source(
+    tmp_path: Path,
+) -> None:
+    """Anywhere else a local workflow is the repository's own, not a shared one."""
+    wf = (
+        "on:\n  push:\n    branches: [dev]\n"
+        "jobs:\n  smoke:\n    uses: ./.github/workflows/smoke.yml\n"
+    )
+    repo = _write(_passing_repo(tmp_path), ".github/workflows/smoke-run.yml", wf)
+    findings = check_cd_042(repo, repo_type="python-service")
+    assert [f["rule_id"] for f in findings] == ["CD-042"]
+    assert "`smoke`" in findings[0]["finding"]
+
+
 # --- CD-043 ------------------------------------------------------------------
 
 

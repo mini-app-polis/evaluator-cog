@@ -561,6 +561,53 @@ def test_cd027_accepts_delegation_to_the_shared_workflow(tmp_path: Path) -> None
     assert check_terraform_checked_in_ci(tmp_path) == []
 
 
+_PIPELINE_CALLER = """
+name: CI
+on: [push, pull_request]
+jobs:
+  pipeline:
+    uses: mini-app-polis/.github/.github/workflows/pipeline.yml@v3
+    with:
+"""
+
+
+def test_cd027_accepts_the_pipelines_terraform_infra_profile(tmp_path: Path) -> None:
+    """infra's ci.yml calls the pipeline, whose lint runs fmt and validate."""
+    repo = _infra_repo(tmp_path)
+    (repo / ".github/workflows/terraform.yml").unlink()
+    _write(
+        repo,
+        ".github/workflows/ci.yml",
+        _PIPELINE_CALLER + "      profile: terraform-infra\n",
+    )
+    assert check_terraform_checked_in_ci(repo, repo_type=INFRA) == []
+
+
+def test_cd027_accepts_a_terraform_dir_passed_to_the_pipeline(tmp_path: Path) -> None:
+    _write(tmp_path, "infra/queue.tf", _QUEUE_TF)
+    _write(
+        tmp_path,
+        ".github/workflows/ci.yml",
+        _PIPELINE_CALLER
+        + "      profile: python-service\n      terraform-dir: infra\n",
+    )
+    assert check_terraform_checked_in_ci(tmp_path) == []
+
+
+def test_cd027_flags_a_pipeline_caller_that_leaves_terraform_out(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "infra/queue.tf", _QUEUE_TF)
+    _write(
+        tmp_path,
+        ".github/workflows/ci.yml",
+        _PIPELINE_CALLER + "      profile: python-service\n",
+    )
+    findings = check_terraform_checked_in_ci(tmp_path)
+    assert len(findings) == 1
+    assert "infra/ declares Terraform" in findings[0]["finding"]
+
+
 def test_cd027_skips_a_repo_with_no_terraform(tmp_path: Path) -> None:
     assert check_terraform_checked_in_ci(_lambda_cog(tmp_path)) == []
 

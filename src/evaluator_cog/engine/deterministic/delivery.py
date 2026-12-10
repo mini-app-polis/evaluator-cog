@@ -338,7 +338,25 @@ _OUT_OF_RUN_TRIGGERS = ("deployment_status", "repository_dispatch")
 _COMMIT_TRIGGERS = frozenset({"push", "pull_request", "workflow_run"})
 
 
-def check_cd_042(repo_path: Path) -> list[Finding]:
+#: A job in mini-app-polis/.github calling one of its own reusable workflows.
+_LOCAL_WORKFLOW_PREFIX = "./.github/workflows/"
+
+
+def _calls_shared_workflow(uses: str, repo_type: str) -> bool:
+    """True for a job that calls a reusable workflow in mini-app-polis/.github.
+
+    The source repository calls its own by local path, as CD-041 allows for
+    pipeline.yml, so a change to one is used there before any consumer's.
+    """
+    uses = uses.strip()
+    if uses.startswith(_SHARED_WORKFLOW_PREFIX):
+        return True
+    return repo_type == _PIPELINE_SOURCE_TYPE and uses.startswith(
+        _LOCAL_WORKFLOW_PREFIX
+    )
+
+
+def check_cd_042(repo_path: Path, repo_type: str = "") -> list[Finding]:
     """CD-042: a repository adds to the pipeline only at its extension points."""
     CHECK_ID = "CD-042"
     dimension = "structural_conformance"
@@ -379,7 +397,7 @@ def check_cd_042(repo_path: Path) -> list[Finding]:
             )
         if wf.triggers & _COMMIT_TRIGGERS:
             for job in wf.jobs:
-                if not job.uses.strip().startswith(_SHARED_WORKFLOW_PREFIX):
+                if not _calls_shared_workflow(job.uses, repo_type):
                     findings.append(
                         _finding(
                             CHECK_ID,
@@ -671,11 +689,24 @@ def check_coverage_floor(repo_path: Path) -> list[Finding]:
 
 
 def _delegates_terraform(repo_path: Path) -> bool:
-    """True when a ci.yml job hands a Terraform directory to the shared test workflow."""
+    """True when ci.yml hands its Terraform to a shared workflow that checks it.
+
+    Either the shared ``python-test.yml`` with a ``terraform-dir``, or the
+    canonical pipeline, whose ``lint`` stage runs ``fmt -check`` and
+    ``validate`` for the ``terraform-infra`` profile and for a Python
+    profile's ``terraform-dir``.
+    """
     workflow = _ci_workflow(repo_path)
     jobs = workflow.get("jobs") if workflow else None
     if not isinstance(jobs, dict):
         return False
+    if _calls_pipeline(jobs):
+        inputs = jobs["pipeline"].get("with") or {}
+        if isinstance(inputs, dict) and (
+            str(inputs.get("profile") or "").strip() == "terraform-infra"
+            or str(inputs.get("terraform-dir") or "").strip()
+        ):
+            return True
     for job in jobs.values():
         if not isinstance(job, dict):
             continue
@@ -702,8 +733,8 @@ def check_terraform_checked_in_ci(
 ) -> list[Finding]:
     """CD-027: a repo that declares infrastructure as code checks it in CI.
 
-    Any workflow counts, not only ci.yml: mini-app-polis/infra checks its
-    Terraform in terraform.yml, beside the plan it gates.
+    Any workflow counts, not only ci.yml, and so does a ci.yml that hands
+    the Terraform to a shared workflow that checks it (_delegates_terraform).
     """
     CHECK_ID = "CD-027"
     if not declares_terraform(repo_path, repo_type):
@@ -723,8 +754,9 @@ def check_terraform_checked_in_ci(
             "WARN",
             "cd_readiness",
             f"{where} declares Terraform, but no workflow runs "
-            "`terraform fmt -check` and `terraform validate`, and none passes "
-            "a terraform-dir to the shared python-test.yml.",
+            "`terraform fmt -check` and `terraform validate`, and ci.yml hands "
+            "it to no shared workflow that does (the pipeline's terraform-infra "
+            "profile or terraform-dir input, or python-test.yml's terraform-dir).",
             "Run both on every push. Neither needs state or credentials.",
         )
     ]

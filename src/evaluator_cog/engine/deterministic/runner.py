@@ -1015,7 +1015,7 @@ def run_all_checks(
     _on_pipeline = repo_on_pipeline(repo_name)
     if _on_pipeline:
         _run(lambda p: check_cd_041(p, repo_type=_repo_type_for_checks), "CD-041")
-        _run(check_cd_042, "CD-042")
+        _run(lambda p: check_cd_042(p, repo_type=_repo_type_for_checks), "CD-042")
         _run(lambda p: check_cd_043(p, repo_type=_repo_type_for_checks), "CD-043")
     else:
         _unscoped = (
