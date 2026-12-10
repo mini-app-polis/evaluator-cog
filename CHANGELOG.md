@@ -1,3 +1,10 @@
+## [3.73.6](https://github.com/mini-app-polis/evaluator-cog/compare/v3.73.5...v3.73.6) (2026-12-10)
+
+
+### Bug Fixes
+
+* **delivery:** accept the canonical pipeline's Terraform checks for CD-027 and .github's local shared-workflow calls for CD-042 ([883a292](https://github.com/mini-app-polis/evaluator-cog/commit/883a292a644cb633c910bd679e4858dfbb837a74))
+
 ## [3.73.5](https://github.com/mini-app-polis/evaluator-cog/compare/v3.73.4...v3.73.5) (2026-12-10)
 
 
