@@ -319,6 +319,17 @@ def test_post_findings_sends_the_phase_sha_and_version(monkeypatch) -> None:
     assert "repo_version" not in payload
 
 
+def test_post_findings_sends_the_pull_request_phase(monkeypatch) -> None:
+    payload = _posted_payload(
+        monkeypatch,
+        phase="pull-request",
+        repo_commit="0123456789abcdef0123456789abcdef01234567",
+    )
+    assert payload["phase"] == "pull-request"
+    assert payload["repo_commit"] == "0123456789abcdef0123456789abcdef01234567"
+    assert "repo_version" not in payload
+
+
 def test_post_findings_without_a_phase_sends_none(monkeypatch) -> None:
     """A row asked for outside the release path is the shared model's row."""
     payload = _posted_payload(monkeypatch, repo_version="main")

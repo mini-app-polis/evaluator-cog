@@ -150,6 +150,31 @@ def test_a_pinned_sha_and_phase_reach_the_evaluation() -> None:
     assert (event.ref, event.sha, event.phase) == ("main", sha, "pre-release")
 
 
+def test_a_pull_request_commit_reaches_the_evaluation_by_its_sha() -> None:
+    """The ref is the pull request's branch; the sha is the commit read."""
+    sha = "0123456789abcdef0123456789abcdef01234567"
+    with (
+        patch.object(q, "handler", return_value=_evaluated()) as handler,
+        patch.object(q, "_assert_findings_were_delivered"),
+        patch.object(q, "_get_standards_version", return_value="7.0.0"),
+    ):
+        q.process_message(
+            _body(
+                repo="watcher-cog",
+                ref="feature/new-check",
+                sha=sha,
+                phase="pull-request",
+            )
+        )
+
+    event = handler.call_args.args[0]
+    assert (event.ref, event.sha, event.phase) == (
+        "feature/new-check",
+        sha,
+        "pull-request",
+    )
+
+
 def test_a_message_without_sha_or_phase_is_read_as_before() -> None:
     with (
         patch.object(q, "handler", return_value=_evaluated()) as handler,
@@ -272,6 +297,32 @@ def test_a_clean_run_with_no_findings_still_reports(_no_notifications) -> None:
         patch.object(q, "_get_standards_version", return_value="7.0.0"),
     ):
         q.process_message(_body())
+
+    assert len(_no_notifications) == 1
+
+
+def test_a_clean_pull_request_run_notifies_nobody(_no_notifications) -> None:
+    """A pull request reads its result from the API; the channel hears nothing."""
+    sha = "0123456789abcdef0123456789abcdef01234567"
+    with (
+        patch.object(q, "handler", return_value=_evaluated()),
+        patch.object(q, "_assert_findings_were_delivered"),
+        patch.object(q, "_get_standards_version", return_value="7.0.0"),
+    ):
+        q.process_message(_body(repo="watcher-cog", sha=sha, phase="pull-request"))
+
+    assert _no_notifications == []
+
+
+@pytest.mark.parametrize("phase", ["pre-release", "post-release"])
+def test_a_clean_release_run_still_reports(_no_notifications, phase) -> None:
+    sha = "0123456789abcdef0123456789abcdef01234567"
+    with (
+        patch.object(q, "handler", return_value=_evaluated()),
+        patch.object(q, "_assert_findings_were_delivered"),
+        patch.object(q, "_get_standards_version", return_value="7.0.0"),
+    ):
+        q.process_message(_body(repo="watcher-cog", sha=sha, phase=phase))
 
     assert len(_no_notifications) == 1
 

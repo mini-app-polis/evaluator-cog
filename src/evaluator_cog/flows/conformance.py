@@ -304,8 +304,10 @@ class RunContext:
 
     #: Where in the release this evaluation sits: ``pre-release`` (the
     #: commit about to be released) or ``post-release`` (the release just
-    #: published). None for an evaluation asked for outside the release
-    #: path. Set by :func:`handler` per repository and posted on every row.
+    #: published), or ``pull-request`` (a commit a pull request proposes,
+    #: on any branch). None for an evaluation asked for outside the release
+    #: path. Set by :func:`handler` per repository and posted on every row;
+    #: the API keeps pull-request rows off the repository's record on main.
     phase: str | None = None
 
     @classmethod
@@ -1773,8 +1775,11 @@ class EvaluationEvent:
     #: than wherever the branch has moved to since. No release tag is
     #: needed: a pre-release commit has none yet.
     sha: str = ""
-    #: ``pre-release`` or ``post-release`` when the release path asked;
-    #: empty otherwise. Recorded on every finding; changes nothing graded.
+    #: ``pre-release`` or ``post-release`` when the release path asked,
+    #: ``pull-request`` when a pull request did; empty otherwise. Recorded
+    #: on every finding; changes nothing graded. A pull-request commit is
+    #: read by its ``sha`` like a pre-release one: GitHub's zipball endpoint
+    #: takes any commit reachable in the repository, on any branch.
     phase: str = ""
 
 

@@ -190,6 +190,18 @@ def test_a_post_release_evaluation_records_the_tag_on_the_sha() -> None:
     assert posted["phase"] == "post-release"
 
 
+def test_a_pull_request_evaluation_reads_the_sha_like_a_pre_release_one() -> None:
+    """A commit on a pull request's branch, read by its sha; no tag on it."""
+    seen, posted, ctx = _run_pinned(phase="pull-request", tag=None)
+
+    assert seen["ref"] == _SHA
+    assert seen["phase"] == "pull-request"
+    assert posted["repo_version"] is None
+    assert posted["repo_commit"] == _SHA
+    assert posted["phase"] == "pull-request"
+    assert (ctx.repo_version, ctx.repo_commit, ctx.phase) == (None, None, None)
+
+
 def test_an_evaluation_with_no_phase_posts_none() -> None:
     ctx = conf.RunContext()
     with patch.object(conf, "post_findings", return_value=conf.PostResult()) as post:

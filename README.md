@@ -190,7 +190,13 @@ which the source is downloaded from GitHub as a zipball;
 `evaluation.introspection` asks for the checks that belong to no repository.
 A repository message may also pin a commit `sha`, read instead of its `ref`
 with no release tag required, and a `phase`, `pre-release` or
-`post-release`, for where in the release the evaluation sits.
+`post-release`, for where in the release the evaluation sits, or
+`pull-request` for a commit a pull request proposes, on any branch of the
+repository. A pull-request evaluation is graded like a pre-release one and
+its rows carry the phase; the API keeps them out of the repository's current
+findings, Pipeline Health, failing streaks, Discord and GitHub Issues, and
+answers for them only through `GET /v1/evaluations/runs/outcome`. Its run
+report is not sent when the run is clean.
 
 **Outputs:** Structured findings written to the `pipeline_evaluations` table
 via `POST /v1/evaluations` on api-kaianolevine-com. Each finding includes
