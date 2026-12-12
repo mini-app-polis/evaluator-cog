@@ -53,6 +53,7 @@ from evaluator_cog.engine.deterministic import (
     check_vite_react_ts,
     run_all_checks,
 )
+from evaluator_cog.engine.deterministic.runner import capped_severity
 from evaluator_cog.engine.evaluator_config import EvaluatorConfig
 
 _TEST_RULE_CATALOG: dict[str, dict] = {
@@ -2286,6 +2287,66 @@ def test_deferred_finding_has_info_and_flag(tmp_path: Path) -> None:
     assert doc, "expected a DOC-001 finding"
     assert all(f.get("severity") == "INFO" for f in doc)
     assert all(f.get("deferred") is True for f in doc)
+
+
+def _with_severity(rule_id: str, severity: str) -> dict[str, dict]:
+    catalog = {k: dict(v) for k, v in _TEST_RULE_CATALOG.items()}
+    catalog[rule_id]["severity"] = severity
+    return catalog
+
+
+def test_a_finding_takes_its_rules_catalog_severity(tmp_path: Path) -> None:
+    """A rule lowered in the catalog is lowered in every finding.
+
+    check_readme reports a missing README at ERROR; the catalog says WARN,
+    and the catalog is what the finding carries.
+    """
+    cfg = _attach_catalog(EvaluatorConfig(repo_type="pipeline-cog"))
+    result = run_all_checks(
+        tmp_path,
+        language="python",
+        evaluator_config=cfg,
+        rule_catalog=_with_severity("DOC-001", "WARN"),
+    )
+    doc = [f for f in result.findings if f.get("rule_id") == "DOC-001"]
+    assert doc, "expected a DOC-001 finding"
+    assert {f["severity"] for f in doc} == {"WARN"}
+
+
+def test_a_deferral_still_applies_below_the_catalog_severity(tmp_path: Path) -> None:
+    cfg = _attach_catalog(
+        EvaluatorConfig(
+            repo_type="pipeline-cog",
+            deferral_ids=["DOC-001"],
+            deferral_reasons={"DOC-001": "scheduled"},
+        )
+    )
+    result = run_all_checks(
+        tmp_path,
+        language="python",
+        evaluator_config=cfg,
+        rule_catalog=_with_severity("DOC-001", "WARN"),
+    )
+    doc = [f for f in result.findings if f.get("rule_id") == "DOC-001"]
+    assert doc and {f["severity"] for f in doc} == {"INFO"}
+
+
+@pytest.mark.parametrize(
+    ("emitted", "catalog", "expected"),
+    [
+        ("ERROR", "WARN", "WARN"),
+        ("CRITICAL", "ERROR", "ERROR"),
+        ("ERROR", "INFO", "INFO"),
+        ("INFO", "ERROR", "INFO"),
+        ("WARN", "WARN", "WARN"),
+        ("SUCCESS", "ERROR", "SUCCESS"),
+        ("ERROR", None, "ERROR"),
+        ("ERROR", "", "ERROR"),
+        ("ERROR", "bogus", "ERROR"),
+    ],
+)
+def test_capped_severity(emitted: str, catalog: str | None, expected: str) -> None:
+    assert capped_severity(emitted, catalog) == expected
 
 
 def test_evaluator_config_trigger_cog_skips_pipeline_rules(tmp_path: Path) -> None:

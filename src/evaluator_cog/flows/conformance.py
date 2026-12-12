@@ -61,6 +61,7 @@ from mini_app_polis.pipeline_status import RunReport, format_duration
 from evaluator_cog._version import __version__
 from evaluator_cog.engine.api_client import PostResult, post_findings
 from evaluator_cog.engine.deterministic import run_all_checks
+from evaluator_cog.engine.deterministic.runner import capped_severity
 from evaluator_cog.engine.evaluator_config import EvaluatorConfig, load_evaluator_config
 from evaluator_cog.engine.llm import (
     LLMTruncatedError,
@@ -1163,6 +1164,17 @@ def run_conformance_check(
                         _f.get("rule_id") or "?",
                         (_f.get("finding") or "")[:200],
                     )
+            # As for the deterministic checks: the model is told each rule's
+            # severity, but the catalog decides it, so no LLM finding is
+            # more severe than its rule's catalog entry.
+            _catalog_severity = {
+                str(r.get("id")): r.get("severity") for r in standards_rules or []
+            }
+            for _f in llm_findings:
+                _f["severity"] = capped_severity(
+                    str(_f.get("severity") or ""),
+                    _catalog_severity.get(str(_f.get("rule_id") or "")),
+                )
             log.info("conformance: %d LLM findings for %s", len(llm_findings), repo_id)
         except Exception as exc:
             log.warning("conformance: LLM assessment failed for %s: %s", repo_id, exc)
