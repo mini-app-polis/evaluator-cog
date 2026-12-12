@@ -931,6 +931,31 @@ def _run_llm_only(monkeypatch, fake_llm) -> list[dict]:
     return posted
 
 
+def test_an_llm_finding_is_held_to_its_rules_catalog_severity(monkeypatch) -> None:
+    """The model may say ERROR; a WARN rule's finding is posted as WARN."""
+
+    def fake_llm(*, user_prompt: str, **_kw) -> str:
+        return json.dumps(
+            {
+                "findings": [
+                    {
+                        "rule_id": rule_id,
+                        "dimension": "documentation_coverage",
+                        "severity": "ERROR",
+                        "finding": f"{rule_id} is violated.",
+                        "suggestion": "Fix.",
+                    }
+                    for rule_id in _assessed_ids(user_prompt)
+                ]
+            }
+        )
+
+    posted = _run_llm_only(monkeypatch, fake_llm)
+
+    assert posted
+    assert {p["severity"] for p in posted} == {"WARN"}
+
+
 def test_a_truncated_answer_is_asked_again_in_parts(monkeypatch) -> None:
     """wiki-curator-cog's answer stopped at max_tokens and the repo went
     ungraded. Now the rules are asked about in halves until each fits, and

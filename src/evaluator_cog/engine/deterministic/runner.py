@@ -185,6 +185,25 @@ _SUPERSEDED_BY: dict[str, str] = {
 }
 
 
+#: Severities from most to least severe. CRITICAL and SUCCESS are emission
+#: outcomes; a rule in the catalog is ERROR, WARN or INFO.
+_SEVERITY_ORDER: tuple[str, ...] = ("CRITICAL", "ERROR", "WARN", "INFO", "SUCCESS")
+
+
+def capped_severity(emitted: str, catalog: object) -> str:
+    """``emitted``, lowered to the rule's catalog severity when it is above it.
+
+    A rule with no severity in the catalog, or one this does not know, leaves
+    the finding as the check reported it.
+    """
+    ceiling = str(catalog or "").strip().upper()
+    if ceiling not in _SEVERITY_ORDER or emitted not in _SEVERITY_ORDER:
+        return emitted
+    if _SEVERITY_ORDER.index(emitted) < _SEVERITY_ORDER.index(ceiling):
+        return ceiling
+    return emitted
+
+
 def _deduplicate_same_repo_findings(findings: list[Finding]) -> list[Finding]:
     """
     Remove findings for rules that are superseded by a higher-level rule
@@ -446,6 +465,16 @@ def run_all_checks(
                     if narrowed_result.covering_exemption(f) is None
                 ]
             for f in new_findings:
+                # The catalog decides how severe a rule is. A check passes its
+                # own severity literal, a copy of the rule's severity when the
+                # check was written, and copies drift: lowering a rule in the
+                # catalog changed nothing while its check still said ERROR.
+                # So a finding is never more severe than its rule's catalog
+                # entry; a check may still report a weaker signal below it.
+                # Deferrals and downgrades apply on top.
+                f["severity"] = capped_severity(
+                    str(f.get("severity") or ""), rule_meta.get("severity")
+                )
                 if is_deferred:
                     f["severity"] = "INFO"
                     f["deferred"] = True
