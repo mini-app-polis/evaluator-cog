@@ -94,16 +94,16 @@ wheels = [
 
 [[package]]
 name = "boto3"
-version = "1.44.14"
+version = "1.44.19"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "botocore" },
     { name = "jmespath" },
     { name = "s3transfer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b0/53/12af6b1aa24d0179c51f8176df9651ea60026cea869d4ff41f7efe8da019/boto3-1.44.14.tar.gz", hash = "sha256:46d88885d6ef1863ef0f3622300a61c69f7d95424819751077c80ddebc4ca461", size = 112756, upload-time = "2026-11-29T22:42:34.282Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/44/c7/818162a4f641b24c30e04075256817fd8f781da0b7da3fbb47c635bff433/boto3-1.44.19.tar.gz", hash = "sha256:34e1d0fd923c25435c95131e9c2da4bef1c937d2fe2655d59f200601ab53f3fd", size = 113572, upload-time = "2026-12-04T20:21:46.104Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4a/6b/8a773a9599cf5e24b98f0145f6f4704a3da9554de4111776729e9ff17f9f/boto3-1.44.14-py3-none-any.whl", hash = "sha256:e32345c0439e94fb08c1c806578ea7b86ecd446fd7c7c0960bc1742fd89aaabe", size = 140172, upload-time = "2026-11-29T22:42:33.145Z" },
+    { url = "https://files.pythonhosted.org/packages/96/6c/3e29cde4d4145bc5a9b550098694d8461b7c08f9925b37c92adc4d4e8b96/boto3-1.44.19-py3-none-any.whl", hash = "sha256:44a0df026f03730a3b075c0aa21262d2d8361d1457d6d9c86a038548f7e4b537", size = 140588, upload-time = "2026-12-04T20:21:44.886Z" },
 ]
 
 [[package]]
@@ -499,7 +499,7 @@ wheels = [
 
 [[package]]
 name = "google-api-python-client"
-version = "2.202.0"
+version = "2.203.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "google-api-core" },
@@ -508,9 +508,9 @@ dependencies = [
     { name = "httplib2" },
     { name = "uritemplate" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/22/59/70df770dd367e268f0382fc98c6976d1e210e47351f263cced5b95989ee0/google_api_python_client-2.202.0.tar.gz", hash = "sha256:ae126c8e91f43c331e23dbd83bc4a8075699dd48089cebc7295f6ab2f5850fc5", size = 16541462, upload-time = "2026-11-10T14:27:35.639Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/33/9d/afb51eb02d9fa9e1b04c49cee9311f674d516fbbae93b49c4f29b9746440/google_api_python_client-2.203.0.tar.gz", hash = "sha256:1ab7d533e189950ba7d1650949cf024363c259ff471d48f4d6c9420140977092", size = 16561154, upload-time = "2026-12-03T21:33:54.51Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8e/a3/023b1fe763bd91cfd43aa2c2960a0f1620f0a4c184bbbfc3e3f6fdc31b06/google_api_python_client-2.202.0-py3-none-any.whl", hash = "sha256:aaa90064c9bb642ff1d065b22ca8958a2cb6e345909cefe70d0e5452fc50e08b", size = 17148227, upload-time = "2026-11-10T14:27:32.918Z" },
+    { url = "https://files.pythonhosted.org/packages/64/ae/80dec30bc21e2ec4eac9345270d5e654b61eddb1b2aee6fa0b04d0d1a365/google_api_python_client-2.203.0-py3-none-any.whl", hash = "sha256:4f47a0b88437200964d934c63d1018f60a0e2a9ee12e7fdf955928cb9597897d", size = 17167746, upload-time = "2026-12-03T21:33:51.591Z" },
 ]
 
 [[package]]
@@ -708,16 +708,16 @@ wheels = [
 
 [[package]]
 name = "miniapppolis-common-utils"
-version = "9.18.0"
+version = "9.19.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/82/ec/7939e6980fc7ef236ecabe13808f0f6167e97856c68b7cbed62004009490/miniapppolis_common_utils-9.18.0.tar.gz", hash = "sha256:2fb7a97df955b6800f20b0631e7abe3d30d97ffd54a414b4c43ca1554d829920", size = 535584, upload-time = "2026-12-12T22:19:20.014Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/41/f7/a4dd1f3a35f9c324fb8c233638ac65468c1d81edbc76127a8790dca4ccd8/miniapppolis_common_utils-9.19.0.tar.gz", hash = "sha256:cf739c99afd0117a264aee75be5d0be7734531bfd9b3cb7f931265822fba61d3", size = 542679, upload-time = "2026-12-14T20:04:53.599Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e8/67/31e8288e78652b80cf8d4fff89fd7a839c8d3bc0a588dd95ac13f7828983/miniapppolis_common_utils-9.18.0-py3-none-any.whl", hash = "sha256:bff87351846cabdfe386c22858c1b0fa1e5c67c5cf7513e40d15718d2d5d4301", size = 268946, upload-time = "2026-12-12T22:19:18.377Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/25/ea42dd02b5b7b936707955e3091530d228e50c441529f74a1a243f3b3457/miniapppolis_common_utils-9.19.0-py3-none-any.whl", hash = "sha256:88ae300b8e01575529f9b82f2f712a175a887a47528cabc96066e32e860b7c85", size = 273378, upload-time = "2026-12-14T20:04:52.046Z" },
 ]
 
 [[package]]
@@ -1158,15 +1158,15 @@ wheels = [
 
 [[package]]
 name = "sentry-sdk"
-version = "3.0.1"
+version = "3.0.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5a/25/705f7ede684ad1221c46b82f4dc41946cd3ad674b129fe43e8bbf09dfedb/sentry_sdk-3.0.1.tar.gz", hash = "sha256:f70e3b7e789e2bfbb8d5614615037ab73303647aa7f782cc442452c6289696d7", size = 894494, upload-time = "2026-11-25T13:07:08.45Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/63/94/c83bcad2118a98b6d4c2dd095323a5cc464f773531bbdc8daf4e8fbb3439/sentry_sdk-3.0.2.tar.gz", hash = "sha256:373f0a15aec8faccfac73bc5e2936224b3ed0802d4316065d418ff3898b9a2da", size = 894198, upload-time = "2026-11-30T08:53:53.106Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a3/42/71f6dc2a1179b54526ca93b429e7311953c944eafb5424ce4ed065a32a25/sentry_sdk-3.0.1-py3-none-any.whl", hash = "sha256:feb0c131d2e497842e968f13363ef5f065f61d2517be005328766bc00e28e4b8", size = 477923, upload-time = "2026-11-25T13:07:06.904Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/4e/05c3d8e8df0d0b272ad6ee8ce2465ec7f4cae3bc6124151ff5771d353d6f/sentry_sdk-3.0.2-py3-none-any.whl", hash = "sha256:28d9a54cfd3a278618ebb883c1eb93957505f0688d4c15c8ffc9c56ec3bc7c19", size = 477926, upload-time = "2026-11-30T08:53:52.039Z" },
 ]
 
 [[package]]
