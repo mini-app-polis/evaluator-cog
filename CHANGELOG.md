@@ -1,3 +1,10 @@
+## [3.74.3](https://github.com/mini-app-polis/evaluator-cog/compare/v3.74.2...v3.74.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* give PIPE-005 and other per-file API findings their file so path-narrowed exemptions can cover them ([abedabd](https://github.com/mini-app-polis/evaluator-cog/commit/abedabd784fc6f346c5736509b1b16010d2c9bd5))
+
 ## [3.74.2](https://github.com/mini-app-polis/evaluator-cog/compare/v3.74.1...v3.74.2) (2026-12-14)
 
 
