@@ -1,6 +1,6 @@
 """Exemptions that name the paths or routes they cover, API-004's root and
-per-module router prefixes, API-006's models file, and API-011's raw-SQL
-runner."""
+per-module router prefixes, API-006's models file, PIPE-005's flagged file,
+and API-011's raw-SQL runner."""
 
 from __future__ import annotations
 
@@ -405,6 +405,41 @@ def test_api006_path_exemption_covers_the_models_file(tmp_path: Path) -> None:
     for f in api006:
         by_file.setdefault(f["file"], set()).add(f["severity"])
     assert by_file == {"src/app/other_models.py": {"WARN"}}
+
+
+# ── PIPE-005: findings carry their file ─────────────────────────────────────
+
+_DRIVE_DELETE = "def rm(drive, fid):\n    drive.files().delete(fileId=fid).execute()\n"
+
+
+@pytest.mark.parametrize(
+    ("paths", "remaining"),
+    [
+        (("src/cog/cleanup.py",), set()),
+        (("src/cog/other.py",), {"src/cog/cleanup.py"}),
+    ],
+)
+def test_pipe005_path_exemption_covers_only_its_file(
+    tmp_path: Path, paths: tuple[str, ...], remaining: set[str]
+) -> None:
+    _write(tmp_path, {"src/cog/cleanup.py": _DRIVE_DELETE})
+    cfg = EvaluatorConfig(
+        repo_type="pipeline-cog",
+        narrowed_exemptions={
+            "PIPE-005": [NarrowedExemption(reason="scratch folder", paths=paths)]
+        },
+    )
+    cfg.rule_catalog = {
+        "PIPE-005": {
+            "applies_to": ["pipeline-cog"],
+            "modifies": [],
+            "status": "requirement",
+        }
+    }
+    cfg.catalog_schema = {"traits": {}}
+    result = run_all_checks(tmp_path, language="python", evaluator_config=cfg)
+    pipe005 = [f for f in result.findings if f.get("rule_id") == "PIPE-005"]
+    assert {f["file"] for f in pipe005} == remaining
 
 
 # ── API-011: the raw-SQL runner ─────────────────────────────────────────────

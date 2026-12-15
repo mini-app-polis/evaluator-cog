@@ -198,6 +198,7 @@ def check_response_shape_parity(
                         "cross_repo_coherence",
                         f"FastAPI route missing response_model= in {py.relative_to(repo_path)}.",
                         "Declare response_model (or return type) for every public route.",
+                        file=py.relative_to(repo_path),
                     )
                 )
                 break
@@ -233,6 +234,7 @@ def check_response_shape_parity(
                     "cross_repo_coherence",
                     f"Hono handler uses raw c.json without success()/error() helper ({ts.relative_to(repo_path)}).",
                     "Wrap JSON responses with the shared success()/error() helpers.",
+                    file=ts.relative_to(repo_path),
                 )
             )
             break
@@ -273,6 +275,7 @@ def check_db_writes_use_upserts(repo_path: Path) -> list[Finding]:
                     "pipeline_consistency",
                     f"session.add() without merge()/on_conflict in {py.relative_to(repo_path)}.",
                     "Prefer upsert patterns (merge or ON CONFLICT) for idempotent writes.",
+                    file=py.relative_to(repo_path),
                 )
             )
         if (
@@ -286,6 +289,7 @@ def check_db_writes_use_upserts(repo_path: Path) -> list[Finding]:
                     "pipeline_consistency",
                     f"Raw INSERT without ON CONFLICT in {py.relative_to(repo_path)}.",
                     "Use INSERT ... ON CONFLICT for idempotent persistence.",
+                    file=py.relative_to(repo_path),
                 )
             )
     return findings
@@ -317,6 +321,7 @@ def check_inputs_not_deleted(repo_path: Path) -> list[Finding]:
                     "structural_conformance",
                     f"Drive files().delete() referenced in {path.relative_to(repo_path)}.",
                     "Never delete raw input artifacts from Drive — move to derived outputs only.",
+                    file=path.relative_to(repo_path),
                 )
             )
         if (
@@ -332,6 +337,7 @@ def check_inputs_not_deleted(repo_path: Path) -> list[Finding]:
                     "structural_conformance",
                     f"Potential Drive trash update on input file in {path.relative_to(repo_path)}.",
                     "Avoid trashing upstream inputs; operate on copies.",
+                    file=path.relative_to(repo_path),
                 )
             )
         if re.search(r"os\.(remove|unlink)\(|shutil\.rmtree\(", text) and re.search(
@@ -344,6 +350,7 @@ def check_inputs_not_deleted(repo_path: Path) -> list[Finding]:
                     "structural_conformance",
                     f"os.remove/unlink/rmtree may target input paths ({path.relative_to(repo_path)}).",
                     "Only remove scratch/temp paths — never input variables.",
+                    file=path.relative_to(repo_path),
                 )
             )
     return findings
@@ -687,6 +694,7 @@ def check_response_envelope_presence(repo_path: Path) -> list[Finding]:
                             f"{rel}::{node.name}: endpoint missing response_model=.",
                             "Declare a response_model Pydantic class so the envelope "
                             "shape is explicit.",
+                            file=rel,
                         )
                     )
     return findings
@@ -1067,6 +1075,7 @@ def check_fetch_error_handling(repo_path: Path) -> list[Finding]:
                     f"{rel}: frontmatter fetch() without try/catch error handling.",
                     "Wrap fetch calls in try/catch with a fallback value so build "
                     "succeeds when the API is unavailable.",
+                    file=rel,
                 )
             )
     return findings
@@ -1106,6 +1115,7 @@ def check_pydantic_for_external_data(repo_path: Path) -> list[Finding]:
                     "structural_conformance",
                     f"{rel}: accesses external data (JSON/CSV) without a Pydantic BaseModel.",
                     "Define a Pydantic model and validate external payloads through it.",
+                    file=rel,
                 )
             )
     return findings
