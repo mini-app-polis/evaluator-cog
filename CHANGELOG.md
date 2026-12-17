@@ -1,3 +1,17 @@
+# [3.75.0](https://github.com/mini-app-polis/evaluator-cog/compare/v3.74.4...v3.75.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** bump miniapppolis-common-utils to 9.25.0 ([9b85ed2](https://github.com/mini-app-polis/evaluator-cog/commit/9b85ed2ff6c07a9cd5b4ccea8f1755fdc4b94f19))
+* **deps:** bump miniapppolis-common-utils to 9.25.1 ([51e6b0f](https://github.com/mini-app-polis/evaluator-cog/commit/51e6b0fe88b7d746a4cdf8c608d941cf22a04966))
+* **deps:** bump miniapppolis-common-utils to 9.26.0 ([06cd571](https://github.com/mini-app-polis/evaluator-cog/commit/06cd571a177140d449f0fc6c77757fe4f84644f2))
+
+
+### Features
+
+* **ci:** deploy to the development function and run a release check against it ([f1a9d7d](https://github.com/mini-app-polis/evaluator-cog/commit/f1a9d7d7f3e56c316aca550b867ca1b0b436929a))
+
 ## [3.74.4](https://github.com/mini-app-polis/evaluator-cog/compare/v3.74.3...v3.74.4) (2026-12-16)
 
 
