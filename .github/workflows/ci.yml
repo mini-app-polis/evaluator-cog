@@ -6,9 +6,10 @@ name: CI
 # SQS queue. Every stage is a job of this one run, so the run's graph shows
 # every stage of a commit with its result.
 #
-# The Lambda is the production function and there is no development one,
-# so no lambda-function-name-development is passed: on dev a commit is
-# tested and built, and deploy and verify skip development and say so.
+# On dev a commit also deploys to the development function (evaluator-dev,
+# declared in mini-app-polis/infra), is verified there, and then the release
+# check sends it one deterministic evaluation (tests/release_check). The
+# release check reports on the promotion pull request and never blocks it.
 on:
   push:
     branches: [main, dev]
@@ -47,6 +48,12 @@ jobs:
       aws-role-arn: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
       aws-region: ${{ vars.AWS_REGION }}
       lambda-function-name: ${{ vars.AWS_FUNCTION_NAME }}
+      aws-role-arn-development: ${{ vars.AWS_DEPLOY_ROLE_ARN_DEVELOPMENT }}
+      lambda-function-name-development: ${{ vars.AWS_FUNCTION_NAME_DEVELOPMENT }}
+      # The development deploy role may also invoke the development function
+      # (infra's cog-worker module), so the release check runs as it.
+      release-check-role-arn: ${{ vars.AWS_DEPLOY_ROLE_ARN_DEVELOPMENT }}
+      release-check-commands: uv run pytest tests/release_check -v
     # The promote App's credentials for the release, the evaluation key and
     # the errors channel's webhook, which the pipeline passes to its stages.
     secrets: inherit
