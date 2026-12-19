@@ -21,6 +21,6 @@ permissions:
 
 jobs:
   automerge:
-    uses: mini-app-polis/.github/.github/workflows/automerge.yml@v3
+    uses: mini-app-polis/.github/.github/workflows/automerge.yml@v4
     # Merges as the promote GitHub App, whose credentials are org secrets.
     secrets: inherit

@@ -30,7 +30,7 @@ jobs:
       id-token: write
       packages: write
       statuses: write
-    uses: mini-app-polis/.github/.github/workflows/pipeline.yml@v3
+    uses: mini-app-polis/.github/.github/workflows/pipeline.yml@v4
     with:
       profile: python-service
       python-version: "3.14"
@@ -64,7 +64,7 @@ jobs:
   evaluate-fleet:
     needs: pipeline
     if: github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.pipeline.outputs.deployed == 'true'
-    uses: mini-app-polis/.github/.github/workflows/evaluate.yml@v3
+    uses: mini-app-polis/.github/.github/workflows/evaluate.yml@v4
     with:
       scope: fleet
     secrets:
