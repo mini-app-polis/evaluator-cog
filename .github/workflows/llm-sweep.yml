@@ -62,7 +62,7 @@ jobs:
   evaluate:
     needs: gate
     if: needs.gate.outputs.run == 'true'
-    uses: mini-app-polis/.github/.github/workflows/evaluate.yml@v3
+    uses: mini-app-polis/.github/.github/workflows/evaluate.yml@v4
     with:
       scope: fleet
       mode: llm

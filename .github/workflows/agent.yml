@@ -45,7 +45,7 @@ concurrency:
 
 jobs:
   agent:
-    uses: mini-app-polis/.github/.github/workflows/agent.yml@v3
+    uses: mini-app-polis/.github/.github/workflows/agent.yml@v4
     with:
       run_id: ${{ inputs.run_id }}
       task_id: ${{ inputs.task_id }}

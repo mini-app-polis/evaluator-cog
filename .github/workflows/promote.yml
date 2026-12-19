@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   promote:
-    uses: mini-app-polis/.github/.github/workflows/promote.yml@v3
+    uses: mini-app-polis/.github/.github/workflows/promote.yml@v4
     # The shared workflow opens the pull request as the promote GitHub App,
     # whose credentials are org secrets.
     secrets: inherit
