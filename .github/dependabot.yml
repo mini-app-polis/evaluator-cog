@@ -12,21 +12,20 @@
 # unprefixed subject both trips VER-001 and cuts no release — the fix
 # would land on main and never reach the registry.
 #
-# Version updates arrive as at most three pull requests per ecosystem,
-# because a failing bump is easiest to fix when it is not tangled with
-# unrelated ones:
+# Version updates arrive as at most two pull requests per ecosystem, so a
+# repo's bumps land together instead of queueing behind each other on
+# the same lockfile:
 #   - `commons`: the fleet's own shared packages, every update type,
 #     majors included. We always want the latest commons, so they are
 #     exempt from the cooldown below. A commons release does not wait for
 #     Sunday: common-python-utils and identity trigger commons-update.yml
 #     in mini-app-polis/.github when they publish, which bumps every
 #     consumer the same day. This group is the weekly backstop.
-#   - `majors`: every third-party major in one pull request. Majors are
-#     what break tests; keeping them together and apart from routine bumps
-#     means routine bumps never wait on a migration. If one major is hard,
-#     `@dependabot ignore <dependency> major version` on the pull request
-#     drops it and lets the rest through.
-#   - `minor-and-patch`: everything else.
+#   - `dependencies`: every third-party update, majors included. The
+#     fleet's tests catch a major that breaks the build, and the review
+#     and the promotion pull request gate it before `main`. If one major
+#     is hard, `@dependabot ignore <dependency> major version` on the pull
+#     request drops it and lets the rest through.
 # Dependabot puts a dependency in the first group that matches, which is
 # why `commons` is listed first.
 #
@@ -68,12 +67,8 @@ updates:
     groups:
       commons:
         patterns: ["miniapppolis-*"]
-      majors:
+      dependencies:
         patterns: ["*"]
-        update-types: ["major"]
-      minor-and-patch:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
     commit-message:
       prefix: "fix(deps)"
       prefix-development: "chore(deps)"
