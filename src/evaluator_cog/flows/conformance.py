@@ -574,6 +574,9 @@ def _fetch_full_rule_catalog(*, ctx: RunContext) -> dict[str, dict]:
             "modifies": [str(x) for x in (rule.get("modifies") or [])],
             "status": str(rule.get("status") or "").strip(),
             "dimension": str(rule.get("dimension") or "").strip(),
+            # The ceiling the runner caps each finding at (capped_severity):
+            # a check's own severity literal never outranks the catalog.
+            "severity": str(rule.get("severity") or "").strip(),
             "check_mode": rule.get("check_mode"),
         }
         for rule in _catalog_rules(ctx=ctx)

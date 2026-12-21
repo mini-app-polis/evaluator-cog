@@ -103,6 +103,59 @@ def _ctx() -> RunContext:
     return ctx
 
 
+def test_the_rule_catalog_carries_each_rules_severity() -> None:
+    """The runner caps findings at it; without it, a check's literal wins."""
+    catalog = _fetch_full_rule_catalog(ctx=_ctx())
+    assert catalog["DOC-006"]["severity"] == "WARN"
+    assert catalog["CODE-004"]["severity"] == "WARN"
+
+
+def test_a_check_reporting_error_is_capped_at_its_catalog_warn() -> None:
+    """TEST-011's check says ERROR; its catalog entry says WARN, and wins."""
+    from evaluator_cog.engine.deterministic.runner import run_all_checks
+
+    ctx = RunContext()
+    ctx.catalog = {
+        "version": "9.1.0",
+        "rule_count": 1,
+        "schema": {},
+        "rules": [
+            {
+                "id": "TEST-011",
+                "domain": "testing",
+                "file": "standards/testing.yaml",
+                "title": "Mock verification required",
+                "status": "requirement",
+                "dimension": "testing_coverage",
+                "severity": "WARN",
+                "checkable": True,
+                "check_notes": "DETERMINISTIC CHECK.\nFind unverified mocks.",
+                "applies_to": ["all"],
+                "modifies": [],
+                "check_mode": "deterministic",
+            }
+        ],
+    }
+    root = _repo()
+    (root / "tests").mkdir()
+    (root / "tests" / "test_x.py").write_text(
+        "from unittest.mock import MagicMock\n\n\n"
+        "def test_unverified():\n"
+        "    m = MagicMock()\n"
+        "    m.go()\n"
+    )
+    rule_catalog = _fetch_full_rule_catalog(ctx=ctx)
+    cfg = load_evaluator_config(root, rule_catalog=rule_catalog, catalog_schema={})
+
+    found = run_all_checks(
+        root, evaluator_config=cfg, rule_catalog=rule_catalog, catalog_schema={}
+    ).findings
+
+    test_011 = [f for f in found if f.get("rule_id") == "TEST-011"]
+    assert test_011, "the unverified mock is still reported"
+    assert {f["severity"] for f in test_011} == {"WARN"}
+
+
 def test_code_rules_in_scope_reach_the_service_rule_list() -> None:
     ctx = _ctx()
     cfg = load_evaluator_config(
