@@ -1,3 +1,10 @@
+## [3.75.4](https://github.com/mini-app-polis/evaluator-cog/compare/v3.75.3...v3.75.4) (2026-12-21)
+
+### Bug Fixes
+
+* **conformance:** carry each rule's catalog severity so findings are capped at it ([d56f220](https://github.com/mini-app-polis/evaluator-cog/commit/d56f220db8ccdac14aa575a1165e082ab35cd6ca))
+* **deps:** bump miniapppolis-common-utils to 9.31.0 ([f5c19d5](https://github.com/mini-app-polis/evaluator-cog/commit/f5c19d522d0fdebbb4aa1a6d71f95783d6ec3020))
+
 ## [3.75.3](https://github.com/mini-app-polis/evaluator-cog/compare/v3.75.2...v3.75.3) (2026-12-21)
 
 
