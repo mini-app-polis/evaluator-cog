@@ -1,3 +1,9 @@
+## [3.75.11](https://github.com/mini-app-polis/evaluator-cog/compare/v3.75.10...v3.75.11) (2026-12-24)
+
+### Bug Fixes
+
+* **deps:** bump miniapppolis-common-utils to 9.35.0 ([c99d359](https://github.com/mini-app-polis/evaluator-cog/commit/c99d359d9374f65c33de16d41a641acae7eec03f))
+
 ## [3.75.10](https://github.com/mini-app-polis/evaluator-cog/compare/v3.75.9...v3.75.10) (2026-12-24)
 
 ### Bug Fixes
